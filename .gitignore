@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+.superpowers/
+package-lock.json
+.venv/
+.env
+.env.*
+.ember/
+*.sqlite3*
+*.log
+*.csv
+.opencode/
+.playwright-mcp/
+.impeccable/

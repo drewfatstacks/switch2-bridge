@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Ember — Switch 2</title>
+<link rel="stylesheet" href="ember.css">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Ember">
+</head>
+<body>
+
+<header id="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <img src="icon.svg" alt="" width="26" height="26">
+      <div>
+        <h1>Switch 2 <span class="muted">ember</span></h1>
+        <div class="conn" role="status" aria-live="polite"><span class="dot" id="connDot"></span><span id="connText">waiting for device</span></div>
+      </div>
+    </div>
+    <div class="battery" id="battWidget" role="meter" aria-label="battery" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <svg id="battCharge" class="bolt" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" hidden><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+      <span class="pct"><span id="battPct">--</span>%</span>
+      <span class="gauge"><span class="gauge-fill" id="battFill"></span></span>
+    </div>
+  </div>
+</header>
+
+<div id="banner" class="banner" role="alert" hidden></div>
+
+<main id="app">
+
+  <div class="instrument">
+  <section class="hero" id="hero">
+    <div class="temp"><span class="num"><span id="tempNow">--</span><div class="glow" id="glow" aria-hidden="true"></div></span><span class="unit" id="tempUnit">&deg;F</span></div>
+    <div class="session-readout">
+      <div class="statusline muted" id="statusLine" role="status" aria-live="polite"></div>
+      <div class="countdown" id="countdown" role="timer"></div>
+    </div>
+    <div class="sessrail" aria-hidden="true"><div class="sessrail-fill" id="sessFill"></div></div>
+    <a class="sessioncount muted" id="sessionCount" href="#sessions" title="View session analytics"></a>
+    <div class="last-session" id="lastSession" hidden>
+      <div class="last-heading">Last recorded session</div>
+      <div class="last-elapsed" id="lastElapsed"></div>
+      <div class="last-meta"><a id="lastCount" href="#sessions" title="View session analytics"></a><time id="lastTime"></time></div>
+    </div>
+  </section>
+
+  <section class="controls" id="controls">
+    <button id="btnHeat" class="heat" disabled>START</button>
+  </section>
+  </div>
+
+  <!-- ==== full-mode-only sections; widget CSS hides this whole group ==== -->
+  <div class="full-only" id="fullOnly">
+
+    <section class="card history" id="sessions" tabindex="-1" aria-labelledby="historyTitle">
+      <h2 id="historyTitle"><a href="#hero" class="history-back">‹ Back</a> Sessions <button id="historyExport" class="ghost small" disabled>Export CSV</button></h2>
+      <p id="historyMessage" class="muted small-text">Loading history…</p>
+      <div id="historyContent" hidden>
+        <dl class="history-totals" id="historyTotals"></dl>
+        <div class="cycle-summary" id="cycleSummary"></div>
+        <details id="gapDetails" hidden>
+          <summary id="gapTitle"></summary>
+          <p class="muted small-text">Extra device cycles, not timestamped sessions. Only gaps within one local day count toward daily estimates. Charts, averages and CSV use recorded starts only.</p>
+          <ul id="gapList"></ul>
+        </details>
+        <div class="history-toolbar">
+          <strong id="trendTitle"></strong>
+          <div class="seg" role="group" aria-label="Chart interval" id="trendRange">
+            <button class="seg-btn" data-range="hour">Hour</button>
+            <button class="seg-btn" data-range="day">Day</button>
+            <button class="seg-btn" data-range="week">Week</button>
+            <button class="seg-btn" data-range="month">Month</button>
+          </div>
+        </div>
+        <div id="historyChart" class="history-chart"></div>
+        <p class="muted small-text" id="historyAverages"></p>
+        <details id="historyDetails">
+          <summary>Hourly patterns, calendar &amp; session details</summary>
+          <p class="muted">Starts by weekday and hour · all tracked sessions</p>
+          <div class="history-hours" id="historyHours"></div>
+          <div class="history-toolbar">
+            <button id="prevMonth" class="ghost small" aria-label="Previous month">‹</button>
+            <strong id="calendarTitle"></strong>
+            <button id="nextMonth" class="ghost small" aria-label="Next month">›</button>
+          </div>
+          <div id="historyCalendar" class="history-calendar"></div>
+          <table>
+            <caption id="historyDate"></caption>
+            <thead><tr><th>Start</th><th>Preset</th><th>Target</th><th>Duration</th></tr></thead>
+            <tbody id="historyRows"></tbody>
+          </table>
+        </details>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Presets</h2>
+      <div class="preset-chips" id="presetChips"></div>
+      <p class="muted small-text">Dots match the device’s preset colors.</p>
+      <div class="preset-edit" id="presetEdit" hidden>
+        <div class="preset-edit-slot muted" id="presetEditSlot"></div>
+        <div class="row">
+          <label for="tempSlider">Target temp</label>
+          <input type="range" id="tempSlider" min="250" max="650" step="5">
+          <output id="tempOut"></output>
+        </div>
+        <div class="row small">
+          <label for="holdSlider">Hold time <span class="tag exp">experimental</span></label>
+          <input type="range" id="holdSlider" min="10" max="90" step="5">
+          <output id="holdOut"></output>
+        </div>
+        <div class="row small">
+          <label for="profileSel">Heating profile <span class="tag exp">experimental</span></label>
+          <select id="profileSel"></select>
+        </div>
+      </div>
+      <p class="muted small-text">Experimental settings may revert if the device doesn’t accept them.</p>
+    </section>
+
+    <section class="card">
+      <h2>Lights</h2>
+      <div class="row">
+        <label for="ledSel">LED mode</label>
+        <select id="ledSel"></select>
+      </div>
+      <div class="row">
+        <label for="brightSlider">Brightness</label>
+        <input type="range" id="brightSlider" min="0" max="100" step="5">
+        <output id="brightOut"></output>
+      </div>
+      <div class="row colors" id="customColors" hidden>
+        <label for="col1">Custom colors <span class="tag exp">experimental</span></label>
+        <span class="color-pickers">
+          <input type="color" id="col1" value="#ff0000" aria-label="LED color 1">
+          <input type="color" id="col2" value="#00ff00" aria-label="LED color 2">
+          <input type="color" id="col3" value="#0000ff" aria-label="LED color 3">
+        </span>
+        <button id="btnColors" class="ghost small">Send</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Settings</h2>
+      <div class="row">
+        <label>Temperature unit</label>
+        <div class="seg" role="group" aria-label="Temperature unit">
+          <button id="unitF" class="seg-btn">&deg;F</button><button id="unitC" class="seg-btn">&deg;C</button>
+        </div>
+      </div>
+      <div class="row">
+        <label for="hapticChk">Haptics</label>
+        <input type="checkbox" id="hapticChk" class="switch">
+      </div>
+      <div class="row">
+        <label for="soundChk">Beep when up to temperature</label>
+        <input type="checkbox" id="soundChk" class="switch">
+      </div>
+      <div class="row">
+        <label for="shutoffSlider">Auto-shutoff</label>
+        <input type="range" id="shutoffSlider" min="5" max="60" step="5">
+        <output id="shutoffOut"></output>
+      </div>
+      <div class="row small">
+        <label for="btnExtend">Session extend <span class="tag exp">experimental</span></label>
+        <button id="btnExtend" class="ghost small" aria-label="Extend the session by one minute">+1</button>
+        <output id="extendOut">0</output>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Cleaning assist</h2>
+      <p class="muted small-text">Runs ~37 s at max temperature to burn off residue.</p>
+      <div class="row">
+        <button id="btnClean" class="ghost" disabled>CLEAN</button>
+        <span id="cleanStatus" class="muted">idle</span>
+      </div>
+      <div class="cleanbar" id="cleanBar" hidden><div id="cleanFill" style="width:100%"></div></div>
+    </section>
+
+    <section class="card two-col">
+      <div>
+        <h2>Device</h2>
+        <dl class="kv" id="deviceKv"></dl>
+        <div class="row small">
+          <input type="text" id="renameInput" maxlength="29" placeholder="New device name" aria-label="New device name">
+          <button id="btnRename" class="ghost small">Rename <span class="tag exp">experimental</span></button>
+        </div>
+      </div>
+      <div>
+        <h2>Usage</h2>
+        <dl class="kv" id="statsKv"></dl>
+      </div>
+    </section>
+
+    <section class="card" id="serviceCard">
+      <h2>Service</h2>
+      <div class="row">
+        <button id="btnPause" class="ghost">Pause</button>
+        <button id="btnResume" class="ghost">Resume</button>
+        <button id="btnStopDay" class="ghost">Stop for the day</button>
+      </div>
+      <div class="row">
+        <button id="btnRelease" class="ghost">Release for phone</button>
+        <span id="resumeLine" class="muted" hidden></span>
+      </div>
+      <p class="muted small-text">Release drops the Bluetooth link so the phone app
+        can reach the device; scanning quietly resumes ~30 min later.</p>
+      <div class="lanline">Bridge&nbsp;&nbsp;<span id="lanUrl" class="mono"></span></div>
+    </section>
+
+    <section class="card">
+      <h2>Frame log <button id="btnClearLog" class="ghost small">clear</button></h2>
+      <div class="log" id="log"></div>
+    </section>
+
+  </div>
+
+</main>
+
+<footer class="full-only">
+  <span>Unofficial controller for the Dr.Dabber Switch 2. Protocol from
+    <a href="https://github.com/micahelj/dr-dabber-ha" target="_blank" rel="noreferrer">dr-dabber-ha</a> and
+    <a href="https://github.com/akxmkassa/switch-studio" target="_blank" rel="noreferrer">switch-studio</a>.
+  </span>
+</footer>
+
+<script type="module" src="ember.js"></script>
+</body>
+</html>

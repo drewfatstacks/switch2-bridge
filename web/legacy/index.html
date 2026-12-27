@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dr.Dabber Switch 2</title>
+<link rel="stylesheet" href="../app.css">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="../icon.svg" alt="" width="28" height="28">
+    <div>
+      <h1>Switch 2 <span class="muted">desktop</span></h1>
+      <div class="conn"><span class="dot" id="connDot"></span><span id="connText">not connected</span></div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button id="btnConnect" class="primary">Connect</button>
+    <button id="btnRelease" class="ghost" hidden>Release for phone</button>
+  </div>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main id="app" class="disabled">
+  <section class="card hero" id="heroCard">
+    <div class="hero-main">
+      <div class="temp">
+        <span id="tempNow">--</span><span class="unit" id="tempUnit">&deg;F</span>
+      </div>
+      <div class="hero-sub">
+        <div id="targetLine">target --</div>
+        <div id="sessionLine" class="muted">no session</div>
+      </div>
+    </div>
+    <div class="hero-side">
+      <button id="btnHeat" class="heat off" disabled>
+        <span id="heatLabel">Start heat</span>
+      </button>
+      <div class="battery">
+        <div class="battery-label"><span id="battPct">--</span>% <span id="battCharge" class="muted"></span></div>
+        <div class="battery-bar"><div id="battFill"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Presets</h2>
+    <div class="preset-chips" id="presetChips"></div>
+    <div class="preset-edit" id="presetEdit" hidden>
+      <div class="row">
+        <label>Target temp</label>
+        <input type="range" id="tempSlider" min="250" max="650" step="5">
+        <output id="tempOut"></output>
+      </div>
+      <div class="row small">
+        <label>Hold time <span class="tag exp">experimental</span></label>
+        <input type="range" id="holdSlider" min="10" max="90" step="5">
+        <output id="holdOut"></output>
+      </div>
+      <div class="row small">
+        <label>Heating profile <span class="tag exp">experimental</span></label>
+        <select id="profileSel"></select>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Lights</h2>
+    <div class="row">
+      <label>LED mode</label>
+      <select id="ledSel"></select>
+    </div>
+    <div class="row">
+      <label>Brightness</label>
+      <input type="range" id="brightSlider" min="0" max="100" step="5">
+      <output id="brightOut"></output>
+    </div>
+    <div class="row colors" id="customColors" hidden>
+      <label>Custom colors <span class="tag exp">experimental</span></label>
+      <span class="color-pickers">
+        <input type="color" id="col1" value="#ff0000">
+        <input type="color" id="col2" value="#00ff00">
+        <input type="color" id="col3" value="#0000ff">
+      </span>
+      <button id="btnColors" class="ghost small">Send</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Settings</h2>
+    <div class="row">
+      <label>Temperature unit</label>
+      <div class="seg">
+        <button id="unitF" class="seg-btn">&deg;F</button><button id="unitC" class="seg-btn">&deg;C</button>
+      </div>
+    </div>
+    <div class="row">
+      <label>Haptics</label>
+      <input type="checkbox" id="hapticChk" class="switch">
+    </div>
+    <div class="row">
+      <label>Auto-shutoff</label>
+      <input type="range" id="shutoffSlider" min="5" max="60" step="5">
+      <output id="shutoffOut"></output>
+    </div>
+    <div class="row small">
+      <label>Session extend <span class="tag exp">experimental</span></label>
+      <button id="btnExtend" class="ghost small">+1</button>
+      <output id="extendOut">0</output>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Cleaning assist</h2>
+    <p class="muted small-text">Runs ~37 s at max temperature to burn off residue.</p>
+    <div class="row">
+      <button id="btnClean" class="ghost" disabled>Start cleaning</button>
+      <span id="cleanStatus" class="muted">idle</span>
+    </div>
+    <div class="cleanbar" id="cleanBar" hidden><div id="cleanFill"></div></div>
+  </section>
+
+  <section class="card two-col">
+    <div>
+      <h2>Device</h2>
+      <dl class="kv" id="deviceKv"></dl>
+      <div class="row small">
+        <input type="text" id="renameInput" maxlength="29" placeholder="New device name">
+        <button id="btnRename" class="ghost small">Rename <span class="tag exp">experimental</span></button>
+      </div>
+    </div>
+    <div>
+      <h2>Usage</h2>
+      <dl class="kv" id="statsKv"></dl>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Frame log <button id="btnClearLog" class="ghost small">clear</button></h2>
+    <div class="log" id="log"></div>
+  </section>
+</main>
+
+<footer>
+  <span>Unofficial desktop controller for the Dr.Dabber Switch 2. Protocol from
+    <a href="https://github.com/micahelj/dr-dabber-ha" target="_blank" rel="noreferrer">dr-dabber-ha</a> and
+    <a href="https://github.com/akxmkassa/switch-studio" target="_blank" rel="noreferrer">switch-studio</a>.
+  </span>
+  <span>The device accepts one Bluetooth connection at a time. Send "Release for phone" before using the mobile app.</span>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

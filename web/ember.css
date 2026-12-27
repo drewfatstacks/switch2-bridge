@@ -1,0 +1,835 @@
+/* Ember — single responsive page: widget below 700px, full app at/above.
+   System: warm near-black darkness (no blue cast), one ember accent that
+   means heat (filled = ignite, outlined = heating), Archivo tabular digits
+   tinted by the real reported temperature, glow reserved for actual
+   heating, one type family for the whole panel. */
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("fonts/archivo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  color-scheme: dark;           /* native popups + pickers render on the hearth */
+  --bg: #0d0b09;                 /* warm near-black — ember darkness, not blue */
+  --bg-raise: #1a1712;
+  --edge: #2e2a22;               /* warm hairline for containers */
+  --field: #12100c;             /* wells: inputs, selects, checkbox, log */
+  --err-wash: #1d1210;          /* the error banner's tinted ground */
+  --ctl-bg: #201c15;             /* control fills */
+  --ctl-bg-hover: #29231a;
+  --ctl-edge: #756b5d;           /* control borders: >=3:1 on every fill */
+  --text: #f4f0ea;
+  --text-dim: #a39a8c;           /* warm secondary (topbar values) */
+  --muted: #9b948b;              /* warm grey — no lavender cast inside the glow */
+  --accent: #e68a4e;
+  --accent-deep: #c9682c;
+  --accent-ink: #1c0d02;
+  --green: #3ddc84;
+  --amber: #d5a53a;
+  --err: #e05252;
+  --glow: rgba(255, 130, 50, .35);
+  --r-card: 14px;
+  --r-ctl: 12px;
+  --r-field: 9px;
+  --r-bar: 6px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image: linear-gradient(180deg, var(--bg-raise) 0%, var(--bg) 42%);
+  background-repeat: no-repeat;
+  color: var(--text);
+  font: 15px/1.45 "Archivo", system-ui, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* composited layers for the sharpest small type on the topbar and the
+   action row: forces grayscale AA (no LCD subpixel fringing) on the
+   warm near-black fills */
+.topbar-inner, .controls button {
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+/* widget mode is a no-scroll, exactly-viewport layout: body never scrolls,
+   #app fills what remains below the topbar, hero centers its cluster in
+   the slack. */
+body[data-mode="widget"] {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+body[data-mode="widget"] #topbar { flex: none; }
+.instrument { display: contents; }
+body[data-mode="widget"] #banner { flex: none; margin: 10px 16px 0; }
+body[data-mode="widget"] #app {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+body[data-mode="widget"] .hero {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mono { font: 12.5px ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.muted { color: var(--muted); }
+
+/* ---- top bar (both layouts) ------------------------------------------------ */
+
+#topbar {
+  border-bottom: 1px solid var(--edge);
+  background: rgba(26, 23, 18, .6);
+}
+.topbar-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 16px;
+}
+
+.brand { display: flex; gap: 10px; align-items: center; }
+.brand img { display: block; }
+.brand h1 { font-size: 15px; margin: 0; font-weight: 650; letter-spacing: .2px; }
+.brand .muted { font-weight: 400; }
+.conn { font-size: 11.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #3a362e; display: inline-block; flex: none;
+}
+.dot.on { background: var(--green); }
+.dot.wait { background: var(--amber); }
+.dot.off { background: #7a5a42; }       /* warm umber, 3.15:1 — paused is visible from the desk */
+
+/* widget mode: the brand collapses to the flame mark + live state on one
+   line — but the heading stays in the accessibility tree (visually
+   hidden, not display:none) so the surface keeps its top-level label */
+body[data-mode="widget"] .brand > div { display: contents; }
+body[data-mode="widget"] .brand h1 {
+  position: absolute;
+  width: 1px; height: 1px; margin: -1px;
+  clip-path: inset(50%);
+  overflow: hidden; white-space: nowrap;
+}
+body[data-mode="widget"] .conn { font-size: 12.5px; color: var(--text-dim); }
+
+/* battery, top-right: authored gauge (track + fill + nub), drawn bolt for
+   charging, percentage in tabular numerals — glanceable from across the
+   desk. Outline >=3:1 so the empty part never vanishes. */
+.battery { display: flex; align-items: center; gap: 8px; }
+.battery .pct {
+  font-size: 12.5px; color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.battery .bolt { color: var(--green); flex: none; margin-left: -2px; }
+.battery .bolt[hidden] { display: none; }
+.battery .gauge {
+  position: relative;
+  width: 52px; height: 15px;
+  border: 1.5px solid #7d7264;
+  border-radius: 4px;
+  flex: none;
+}
+.battery .gauge::after {          /* the terminal nub */
+  content: "";
+  position: absolute;
+  right: -4.5px; top: 50%;
+  width: 2.5px; height: 7px;
+  transform: translateY(-50%);
+  background: #7d7264;
+  border-radius: 1px;
+}
+.battery .gauge-fill {
+  position: absolute; inset: 2px;
+  width: 0%;
+  border-radius: 2px;
+  background: var(--green);
+  transition: width .4s, background .3s;
+}
+
+/* ---- banner = command errors only ------------------------------------------ */
+
+.banner {
+  margin: 12px 16px 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(224, 82, 82, .4);
+  background: var(--err-wash);
+  border-radius: var(--r-field);
+  font-size: 13px;
+  color: #f0d8d0;
+}
+
+/* ---- hero (the widget's whole world) --------------------------------------- */
+
+.hero {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  padding: 8px 12px 6px;
+  overflow: hidden;
+  --heat: 0;                     /* 0..1 reported warmth, set by ember.js */
+}
+
+/* the warm wash: the whole hero section tints as the reported temp climbs
+   (--heat is 0 at ambient) and cools back down with the device — the
+   section literally gets warmer while it heats. One centered field, no
+   hard falloff band. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 130% 88% at 50% 42%,
+    rgba(var(--warm-rgb, 255, 130, 50), calc(var(--heat) * .13)) 0%,
+    rgba(var(--warm-rgb, 255, 130, 50), calc(var(--heat) * .05)) 52%,
+    rgba(var(--warm-rgb, 255, 130, 50), 0) 100%);
+}
+
+/* the radiant glow: lives INSIDE .num so the halo centers on the digits
+   themselves and follows the number in every layout. Visible ONLY while
+   heating (JS toggles .is-heating on .hero); color and strength follow
+   the warm ramp set on .hero each status frame. */
+.glow {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 320px; height: 320px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side,
+    var(--glow-c, var(--glow)),
+    rgba(var(--warm-rgb, 255, 130, 50), 0));
+  opacity: 0;
+  transition: opacity .5s ease;
+  pointer-events: none;
+  z-index: -1;                   /* behind the digits, above the wash */
+}
+.hero.is-heating .glow { opacity: var(--glow-o, 1); }
+
+/* digits wrapper: the exact box the halo and warm tint center on */
+.temp .num { position: relative; display: inline-block; }
+
+/* at-temp pulse: fired by JS when a run reaches its target — the UI twin
+   of the device's haptic buzz + LED blink when it hits temperature. A
+   hard on/off blink (the steady glow is already near-full at temp, so a
+   0.86->1.0 bump reads as nothing); the session rail flashes in sync. */
+.hero.at-temp .glow { animation: attemp-pulse 2.4s ease-in-out; }
+.hero.at-temp .sessrail-fill { animation: attemp-flare 2.4s ease-in-out; }
+
+@keyframes attemp-pulse {
+  0%   { opacity: 1; }
+  11%  { opacity: .07; }
+  22%  { opacity: 1; }
+  33%  { opacity: .07; }
+  44%  { opacity: 1; }
+  55%  { opacity: .07; }
+  66%  { opacity: 1; }
+  76%  { opacity: var(--glow-o, 1); }
+  100% { opacity: var(--glow-o, 1); }
+}
+
+/* the session rail (full at arrival) flashes in sync with the halo */
+@keyframes attemp-flare {
+  0%, 22%, 44%, 66% { filter: brightness(2.1) saturate(1.25); }
+  11%, 33%, 55%     { filter: brightness(1.15); }
+  76%, 100%         { filter: brightness(1); }
+}
+
+/* reduced motion: ambient transitions settle instantly; the at-temp
+   flash keeps its documented exemption — it mirrors the device's own
+   LED/buzz event (pure opacity, ~1.25 Hz) and stays the state-change
+   signal. The pulse and its rail flare are deliberately NOT stilled. */
+@media (prefers-reduced-motion: reduce) {
+  .hero .num, .hero .glow, .hero .sessrail, .hero .sessrail-fill,
+  .battery .gauge-fill, button {
+    transition: none;
+  }
+}
+
+/* The at-temp flash deliberately IGNORES prefers-reduced-motion: it
+   mirrors a real device event (the device's own LED blinks and buzzes
+   no matter the viewer's OS animation setting), it is a pure opacity
+   change with no movement, and 3 flashes in 2.4 s (~1.25 Hz) sits far
+   below photosensitive-flash thresholds. */
+
+.hero > * { position: relative; z-index: 1; }
+
+.hero .temp {
+  position: relative;
+  display: flex;
+  align-items: flex-start;       /* the degree unit hugs the cap line */
+  font-size: 96px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.5px;
+  color: var(--temp-c, var(--text));
+}
+.hero .num { transition: opacity .4s; }
+/* the unit rides OUTSIDE the centering math: the hero's grid centers the
+   digits alone, so the number's ink sits true on the axis its labels
+   share (the old flex grouping left the digits 16px left of center);
+   the unit hangs off the reading's right shoulder at the cap line */
+.hero .unit {
+  position: absolute;
+  top: 9px;                      /* hugs the digits' cap line */
+  left: calc(100% + 10px);
+  font-size: 27px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* waiting (device off): the digits are unknown — dim the DIGITS ONLY to
+   the 3:1 floor (readable, clearly inert); the unit keeps its own muted
+   voice (6.5:1) instead of collapsing under the same opacity, and sits
+   BESIDE the placeholder dashes (they have no cap line to hug), so the
+   state reads as one dimmed group, not a stray glyph */
+.hero.is-unknown .temp .num { opacity: .45; }
+.hero.is-unknown .unit { opacity: .7; top: 55%; transform: translateY(-50%); }
+.last-session { display: none; text-align: center; font-variant-numeric: tabular-nums; }
+body[data-mode="widget"] .is-unknown:has(.last-session:not([hidden])) :is(.temp, .sessioncount) { display: none; }
+body[data-mode="widget"] .is-unknown .last-session:not([hidden]) { display: block; }
+.last-heading { color: #c4bbaf; font-size: 12px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase; }
+.last-elapsed { font-size: clamp(29px, min(13vw, 15vh), 68px); line-height: 1.15; font-weight: 550; margin: 9px 0 14px; letter-spacing: -.035em; }
+.last-meta { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; }
+.last-meta time { color: #bfb6a9; border-left: 1px solid var(--ctl-edge); padding-left: 12px; }
+.hero a { position: relative; text-decoration: none; }
+.hero a:empty { display: none; }
+.hero a::before { content: ''; position: absolute; inset: -10px -4px; }
+.hero a::after { content: '›'; color: var(--accent); margin-left: 6px; font-weight: 700; }
+.hero a:hover, #lastCount { color: var(--accent); }
+
+.session-readout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 26px;
+  min-height: 1.2em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.hero.is-unknown :is(.session-readout, .sessrail) { display: none; }
+.hero .countdown {
+  padding-left: 12px;
+  border-left: 1px solid var(--ctl-edge);
+  line-height: 1;
+  font-weight: 650;
+  color: var(--text);
+}
+.hero .countdown:empty { display: none; }
+
+/* the session rail: how much of the run remains, directly under the
+   countdown it echoes. Full when the session latches, draining with the
+   device's own reported seconds. Present only while heating/cleaning —
+   and its track stays visible inside the warm field, end to end. */
+.hero .sessrail {
+  margin-top: 4px;
+  width: min(200px, 80%); height: 3px;
+  border-radius: 999px;
+  background: #7e7365;          /* warm sand scale: >=3:1 on the lit field */
+  overflow: hidden;
+}
+.hero:not(.is-heating) .sessrail { visibility: hidden; }
+.hero .sessrail-fill {
+  position: relative;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg,
+    rgba(var(--warm-rgb, 236, 138, 78), .30),
+    rgba(var(--warm-rgb, 236, 138, 78), .95));
+  transition: width .45s linear, filter .3s ease;
+}
+/* the leading edge: a crisp cap so the drain position reads at a glance */
+.hero .sessrail-fill::after {
+  content: "";
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--accent);
+}
+
+.hero .statusline { font-size: 13px; }
+.hero .statusline:empty { display: none; }
+.sessioncount {
+  margin-top: 6px;
+  font-size: 11.5px;
+  letter-spacing: .3px;
+}
+
+/* ---- primary buttons ------------------------------------------------------ */
+
+.controls {
+  display: grid;
+  padding: 6px 16px 16px;
+}
+
+button {
+  font: inherit;
+  border: 1px solid var(--ctl-edge);
+  background: var(--ctl-bg);
+  color: var(--text);
+  border-radius: var(--r-ctl);
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, filter .15s, opacity .15s;
+}
+button:hover:not(:disabled, .seg-btn.active) { background: var(--ctl-bg-hover); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.ghost { background: transparent; }
+button.small { padding: 4px 10px; font-size: 12.5px; border-radius: var(--r-field); }
+
+/* START: ember fill idle (ignite); heating -> outlined STOP (extinguish) */
+button.heat, #btnHeat {
+  min-height: 56px;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: .8px;
+  color: var(--accent-ink);
+  background: linear-gradient(165deg, #f09a58 0%, #cf6d30 55%, #b95d24 100%);
+  border: 1px solid transparent;
+  border-radius: var(--r-ctl);
+  box-shadow: inset 0 1px 0 rgba(255, 224, 190, .28), 0 2px 10px rgba(0, 0, 0, .4);
+}
+button.heat:hover:not(:disabled), #btnHeat:hover:not(:disabled) { filter: brightness(1.09); }
+#btnHeat:disabled {
+  opacity: 1;                    /* the primary never fades to mud */
+  background: rgba(230, 138, 78, .05);
+  border: 1px solid rgba(230, 138, 78, .32);   /* a faint sketch, NOT the
+                                  live STOP outline (.6 + bright label) */
+  box-shadow: none;
+  color: #9b948b;                /* warm ash: present but inert */
+  cursor: not-allowed;
+}
+#btnHeat.heating {
+  background: rgba(230, 138, 78, .08);
+  border: 1px solid rgba(230, 138, 78, .6);
+  box-shadow: none;
+  color: var(--text);
+  letter-spacing: 1.2px;
+}
+#btnHeat.heating:hover:not(:disabled) { background: rgba(230, 138, 78, .15); }
+#btnClean {
+  min-height: 44px;
+  width: 128px;
+  padding-inline: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .7px;
+  color: #d6d0c6;
+}
+
+/* ---- cards + rows (full layout building blocks; also the shared look) ------ */
+
+.card {
+  background: linear-gradient(170deg, var(--bg-raise) 0%, var(--bg) 130%);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-card);
+  padding: 16px 18px;
+}
+.card h2 {
+  font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px;
+  color: var(--muted); margin: 0 0 12px; font-weight: 650;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+.row { display: flex; align-items: center; gap: 14px; padding: 6px 0; }
+/* one shared field edge per card: every label reserves the same basis so
+   every field (slider or select) starts — and with the output column,
+   ends — on the same rails */
+.row label { flex: 0 0 200px; font-size: 14px; white-space: nowrap; }
+.row output { min-width: 78px; text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
+/* one shared right edge: selects flex like the sliders do, so every
+   field in a card ends at the same x before the output column */
+.row select {
+  flex: 1;
+  background: var(--field); border: 1px solid var(--edge); color: var(--text);
+  padding: 8px 10px; border-radius: var(--r-field); font: inherit;
+}
+.row input[type="text"] {
+  flex: 1; min-width: 0; max-width: 220px;
+  background: var(--field); border: 1px solid var(--edge); color: var(--text);
+  padding: 8px 10px; border-radius: var(--r-field); font: inherit;
+}
+
+/* ranges: palette-painted tracks (no native grey UA chrome on the graded
+   surface). JS mirrors each slider's live value into --fill. */
+.row input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+}
+.row input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+    var(--accent) 0%, var(--accent) var(--fill, 0%),
+    var(--ctl-edge) var(--fill, 0%), var(--ctl-edge) 100%);
+}
+.row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #f4f0ea;
+}
+.row input[type="range"]::-moz-range-track {
+  height: 8px; border-radius: 999px; background: var(--ctl-edge);
+}
+.row input[type="range"]::-moz-range-progress {
+  height: 8px; border-radius: 999px; background: var(--accent);
+}
+.row input[type="range"]::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--accent); border: 2px solid #f4f0ea;
+}
+
+input[type="checkbox"].switch {
+  width: 42px; height: 23px; appearance: none;
+  background: var(--field); border: 1px solid var(--ctl-edge);
+  border-radius: 20px; position: relative; cursor: pointer; transition: background .2s;
+}
+input[type="checkbox"].switch::after {
+  content: ""; position: absolute; width: 17px; height: 17px; top: 2px; left: 2px;
+  background: var(--muted); border-radius: 50%; transition: left .15s, background .2s;
+}
+input[type="checkbox"].switch:checked { background: rgba(230, 138, 78, .22); border-color: var(--accent); }
+input[type="checkbox"].switch:checked::after { left: 21px; background: var(--accent); }
+
+.seg { display: inline-flex; border: 1px solid var(--ctl-edge); border-radius: var(--r-field); overflow: hidden; }
+.seg-btn { border: 0; border-radius: 0; background: transparent; padding: 8px 18px; }
+.seg-btn.active { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.seg-btn:focus-visible { outline-offset: -4px; }
+.seg-btn.active:focus-visible { outline-color: var(--accent-ink); }
+
+.tag { font-size: 11px; padding: 2px 7px; border-radius: 20px; vertical-align: 1px; }
+.tag.exp { background: rgba(213, 165, 58, .13); color: var(--amber); border: 1px solid rgba(213, 165, 58, .35); }
+
+/* presets: the ring is EMBER (selection is a UI state); the small dot is
+   the device's OWN LED color for that preset (protocol PRESET_COLORS) —
+   device truth, not decoration */
+.preset-chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 0 0 10px; }
+.chip {
+  min-width: 54px; padding: 10px 14px; border-radius: var(--r-ctl);
+  background: var(--ctl-bg); border: 1px solid var(--ctl-edge);
+  cursor: pointer; text-align: center;
+  transition: border-color .15s, transform .05s;
+}
+.chip:active { transform: scale(.97); }
+.chip .n { font-weight: 700; font-size: 15px; display: inline-block; }
+.chip .led {
+  display: inline-block;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--chip-color, var(--accent));
+  margin-left: 6px; vertical-align: 2px;
+}
+.chip .t { font-size: 14px; color: #c4bbaf; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.chip.active .t { color: var(--text); }
+.chip.active {
+  background: rgba(230, 138, 78, .09);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+.preset-edit { margin-top: 14px; border-top: 1px solid var(--edge); padding-top: 12px; }
+.preset-edit-slot {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+  margin: 0 0 10px; text-align: left;
+}
+.preset-edit-slot:empty { display: none; }
+
+/* color pickers: styled like every other control — warm edge, shared
+   radius, inset swatch — and the Send action rides to the row's right
+   rail so this row ends where every other row ends */
+.color-pickers { display: inline-flex; gap: 8px; }
+#btnColors { margin-left: auto; }
+.color-pickers input[type="color"] {
+  width: 40px; height: 28px; padding: 0;
+  border: 1px solid var(--ctl-edge); border-radius: 7px;
+  background: none; cursor: pointer;
+}
+.color-pickers input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+.color-pickers input[type="color"]::-webkit-color-swatch { border: none; border-radius: 4px; }
+.color-pickers input[type="color"]::-moz-color-swatch { border: none; border-radius: 4px; }
+::placeholder { color: var(--muted); opacity: 1; }
+
+/* cleaning */
+.cleanbar { margin-top: 10px; height: 10px; background: var(--field); border: 1px solid var(--edge); border-radius: var(--r-bar); overflow: hidden; }
+.cleanbar > div { height: 100%; background: linear-gradient(90deg, var(--amber), #b3821f); transition: width 1s linear; }
+
+.history { font-variant-numeric: tabular-nums; min-width: 0; }
+.history-back { display: none; }
+.history-totals, .history-calendar, .history-chart { display: grid; gap: 6px; }
+.history-totals { grid-template-columns: repeat(4, 1fr); margin: 16px 0; gap: 0; }
+.history-totals > div + div { padding-left: clamp(14px, 2vw, 28px); border-left: 1px solid var(--edge); }
+.history-totals small { color: #c4bbaf; }
+.history-totals dt, .history-chart small, .history-calendar { color: var(--muted); font-size: 12px; }
+.history-totals dd { margin: 4px 0 0; font-size: 31px; font-weight: 600; line-height: 1.2; }
+.cycle-summary { padding: 12px 0; border-block: 1px solid var(--edge); color: var(--muted); font-size: 13px; }
+.cycle-summary strong { color: var(--text); font-weight: 600; }
+#gapDetails p { margin: 10px 0; }
+#gapList { max-height: 180px; overflow: auto; padding: 0; list-style: none; font-size: 13px; line-height: 1.8; }
+.history-calendar button strong { white-space: nowrap; }
+.history-toolbar { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 12px; font-size: 14px; }
+.history-toolbar button { padding: 7px 14px; font-size: 13px; }
+.history-chart { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); text-align: center; }
+.history-chart > div { display: grid; grid-template-rows: 18px 84px 18px; gap: 4px; font-size: 12px; }
+.history-chart small { min-width: 0; white-space: nowrap; }
+.history-chart span {
+  align-self: end; justify-self: center; width: 72%; max-width: 50px;
+  border-radius: 5px 5px 2px 2px; min-height: 2px;
+  background: linear-gradient(#afa291, #706556);
+}
+.history-chart .current { color: var(--accent); }
+.history-chart .current span { background: linear-gradient(#f4a36b, #bf6126); }
+.history-chart > div:hover span { filter: brightness(1.25); }
+.history-chart .empty { background: var(--edge); }
+.history details { border-top: 1px solid var(--edge); margin-top: 14px; padding-top: 14px; }
+.history summary { font-size: 14px; cursor: pointer; }
+.history details p { font-size: 13px; }
+.history-hours { display: grid; grid-template-columns: 32px repeat(24, 1fr); gap: 3px; font-size: 11px; color: var(--muted); }
+.history-hours span { border-radius: 3px; height: 16px; background: var(--edge); }
+.history-hours span[data-active] { background: var(--accent); opacity: var(--intensity); }
+.history #historyAverages { margin-top: 12px; }
+.history-calendar { grid-template-columns: repeat(7, 1fr); text-align: center; }
+.history-calendar button { display: flex; justify-content: space-between; align-items: center; padding: 9px; border-radius: var(--r-field); }
+.history-calendar button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.history-calendar strong { font-size: 14px; }
+.history table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+.history caption { text-align: left; margin: 18px 0 8px; }
+.history th { font-weight: 500; color: var(--muted); }
+.history td, .history th { border-bottom: 1px solid var(--edge); padding: 7px 0; }
+
+/* kv */
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 18px; margin: 0; font-size: 13.5px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; font-variant-numeric: tabular-nums; word-break: break-all; }
+
+/* frame log */
+.log {
+  font: 12px/1.7 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  background: var(--field); border: 1px solid var(--edge);
+  border-radius: 10px; padding: 10px 12px;
+  height: 220px; overflow-y: auto; white-space: nowrap;
+  scrollbar-color: #3a3529 #12100c;
+}
+.log::-webkit-scrollbar { width: 10px; height: 10px; }
+.log::-webkit-scrollbar-thumb { background: #3a3529; border-radius: var(--r-bar); }
+.log::-webkit-scrollbar-track { background: transparent; }
+.log .tx { color: #d39dc0; }
+.log .rx { color: var(--muted); }
+.log time { color: #8a8177; margin-right: 8px; }   /* AA on the log fill */
+
+/* service + lan */
+.lanline { margin-top: 10px; font-size: 13px; color: var(--text); }
+.lanline .muted { color: var(--muted); }
+
+footer {
+  max-width: 980px; margin: 0 auto 40px; padding: 0 22px;
+  display: grid; gap: 4px; color: var(--muted); font-size: 12.5px;
+}
+footer a { color: var(--accent); text-decoration: none; }
+
+.small-text { font-size: 13px; margin: 0 0 10px; }
+
+/* ===========================================================================
+   WIDGET MODE — body[data-mode="widget"] (viewport under 700px):
+   the flex/overflow rules at the top of this file own the page structure;
+   these finish the widget-specific styling.
+   =========================================================================== */
+
+body[data-mode="widget"] .full-only { display: none; }
+body[data-mode="widget"] #app:has(#sessions:target) .instrument,
+body[data-mode="widget"] #fullOnly > :not(.history) { display: none; }
+body[data-mode="widget"] #fullOnly:has(#sessions:target) {
+  display: block;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+body[data-mode="widget"] footer { display: none; }
+body[data-mode="widget"] .controls { padding-top: 0; }
+body[data-mode="widget"] .banner:not([hidden]) + #app .temp { font-size: clamp(36px, calc(100dvh - 272px), 84px); }
+body[data-mode="widget"] .banner:not([hidden]) + #app .unit { font-size: 17px; }
+body[data-mode="widget"] .banner { padding: 6px 10px; font-size: 12px; overflow-wrap: anywhere; max-height: 55px; overflow-y: auto; }
+@media (max-height: 350px) {
+  body[data-mode="widget"] .banner:not([hidden]) + #app .hero .sessioncount { display: none; }
+}
+body[data-mode="widget"] .battery { padding-right: 4px; }
+body[data-mode="widget"] .conn,
+body[data-mode="widget"] .battery .pct { color: #c4bbaf; font-size: 13px; }
+body[data-mode="widget"] .battery .pct { font-weight: 600; }
+
+/* Keep the numerals centered independently of the hanging unit. */
+body[data-mode="widget"] .hero:not(.is-unknown) .unit {
+  left: calc(100% + 8px);
+  top: .4em;
+  color: #d6d0c6;
+}
+body[data-mode="widget"] .statusline {
+  font-size: 15px;
+  font-weight: 600;
+  color: #d6d0c6;
+  font-variant-numeric: tabular-nums;
+}
+body[data-mode="widget"] .sessioncount {
+  text-align: center;
+  margin-top: 4px;
+  color: #c4bbaf;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 359px) {
+  body[data-mode="widget"] .controls { padding-inline: 12px; }
+  body[data-mode="widget"] .controls button { padding-inline: 6px; }
+  body[data-mode="widget"] .topbar-inner { padding-inline: 12px; }
+}
+
+/* ===========================================================================
+   FULL MODE — at/above 700px: hero becomes a wide card, full grid appears.
+   =========================================================================== */
+
+/* contents aligned to the card column exactly: same 980px box, same 22px
+   gutters as #app — the flame and the battery land on the card edges */
+body[data-mode="full"] .topbar-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 9px 22px;
+}
+
+body[data-mode="full"] #app {
+  max-width: 980px;
+  margin: 18px auto 40px;
+  padding: 0 22px;
+  display: grid;
+  gap: 16px;
+}
+
+body[data-mode="full"] .instrument {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40%;
+  align-items: center;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-card);
+  background: linear-gradient(170deg, var(--bg-raise) 0%, var(--bg) 130%);
+  overflow: hidden;
+}
+body[data-mode="full"] .hero {
+  padding: 20px 24px 16px;
+  justify-items: center;
+  grid-template-columns: auto;
+  overflow: hidden;             /* keeps the wash + halo inside the card */
+}
+body[data-mode="full"] .hero .temp { font-size: 60px; }
+body[data-mode="full"] .hero .unit { font-size: 19px; top: 6px; left: calc(100% + 7px); }
+body[data-mode="full"] .session-readout { font-size: 20px; }
+
+body[data-mode="full"] .controls {
+  padding: 20px 28px 20px 0;
+}
+body[data-mode="full"] .hero .sessioncount { font-size: 13px; }
+body[data-mode="full"] .controls button { min-height: 46px; padding: 8px 26px; }
+
+body[data-mode="full"] .full-only {
+  display: grid;
+  gap: 16px;
+}
+
+/* short windows: the instrument compresses instead of amputating — the
+   whole cluster (digits, countdown, rail, status, session) stays visible
+   down to ~280px tall, and controls never drop below the 44px touch
+   floor. The 96px base itself fits down to ~340px of window height
+   (heating cluster 193px + breathing), so the first tier engages there */
+@media (max-height: 339px) {
+  body[data-mode="widget"] .hero .temp { font-size: 70px; }
+  body[data-mode="widget"] .hero .unit { font-size: 20px; }
+  body[data-mode="widget"] .session-readout { font-size: 22px; }
+  body[data-mode="widget"] .hero .statusline { font-size: 14px; }
+}
+@media (max-height: 299px) {
+  body[data-mode="widget"] .hero .temp { font-size: 48px; }
+  body[data-mode="widget"] .hero .unit { font-size: 16px; }
+  body[data-mode="widget"] .session-readout { font-size: 18px; }
+  body[data-mode="widget"] .controls { padding-bottom: 10px; }
+  body[data-mode="widget"] .controls #btnHeat { min-height: 44px; }
+}
+
+/* pre-JS paint guard: before ember.js runs, the media query alone decides
+   the widget layout — JS then mirrors it into body.dataset.mode. */
+@media (max-width: 699.9px) {
+  .full-only, footer { display: none; }
+  .history { padding: 0 14px 24px; border: 0; border-radius: 0; }
+  .history h2 {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin-inline: -14px;
+    padding: 6px 14px;
+    background: var(--bg-raise);
+    border-bottom: 1px solid var(--edge);
+  }
+  .history-back {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 15px;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  .history button { min-height: 40px; }
+  .history-totals { grid-template-columns: repeat(2, 1fr); row-gap: 14px; }
+  .history-totals > div:nth-child(odd) { padding: 0; border: 0; }
+  .history-totals dd { font-size: 26px; }
+  .history-toolbar:has(#trendRange) { flex-direction: column; align-items: stretch; gap: 10px; }
+  #trendRange button { flex: 1; padding-inline: 4px; }
+  .history-chart { gap: 2px; }
+  .history-chart small { font-size: clamp(10px, 2.8vw, 12px); white-space: normal; line-height: 1.1; }
+  .history-chart > div { grid-template-rows: 18px 80px 24px; }
+  .history-chart[data-range="hour"] small:not(:empty) { width: calc(300% + 4px); text-align: left; }
+  .history-hours { gap: 2px; font-size: 10px; line-height: 1.1; }
+  .history-calendar { gap: 3px; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .history-calendar button { flex-direction: column; padding: 4px 0; min-height: 44px; font-size: 12px; }
+  .history-calendar button strong { font-size: 11px; white-space: normal; overflow-wrap: anywhere; }
+  .history summary { padding-block: 8px; }
+}
+
+@media (max-width: 720px) {
+  .two-col { grid-template-columns: 1fr; }
+  .row label { flex-basis: 120px; white-space: normal; }
+}

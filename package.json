@@ -1,0 +1,8 @@
+{
+  "name": "drdabber-switch2-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}
