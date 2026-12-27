@@ -1,5 +1,11 @@
 # Ember · Dr.Dabber Switch 2 bridge
 
+[![Tests](https://github.com/drewfatstacks/switch2-bridge/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/drewfatstacks/switch2-bridge/actions/workflows/tests.yml)
+[![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+![Windows](https://img.shields.io/badge/Platform-Windows-0078D4)
+![Bluetooth Low Energy](https://img.shields.io/badge/Bluetooth-BLE-0082FC?logo=bluetooth&logoColor=white)
+[![MIT license](https://img.shields.io/badge/License-MIT-39834e)](LICENSE)
+
 Control your Switch 2 from any phone, tablet or computer on your private LAN. One PC handles Bluetooth and reconnects when the Switch 2 powers on. Open the same URL on each device to check temperature and battery, adjust presets or review sessions. You can close every tab and the bridge keeps running.
 
 **LAN access is on by default.** Use a trusted private network: anyone who can reach the bridge from that network can control the heater and view history without a password. For this PC only, add `--host 127.0.0.1`.
