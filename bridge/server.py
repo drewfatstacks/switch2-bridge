@@ -287,6 +287,11 @@ class BridgeServer(http.server.ThreadingHTTPServer):
         super().__init__(addr, BridgeHandler)
         self.history = SessionHistory(None if sim else pathlib.Path.home() / ".ember" / "sessions.sqlite3")
         self.port = self.server_address[1]
+        # Trust only this computer's own names, never an arbitrary Host that
+        # happens to resolve to our address. LAN bookmarks often use mDNS.
+        hostname = socket.gethostname().lower().rstrip('.')
+        short = hostname.split('.')[0]
+        self.hostnames = {hostname, short, f'{short}.local'} if short else set()
         host = self.server_address[0]
         self.lan_url = f"http://{lan_address() if host == '0.0.0.0' else host}:{self.port}"
 
@@ -546,7 +551,7 @@ class BridgeHandler(http.server.BaseHTTPRequestHandler):
         # Bind browser access to this interface, including WebSocket upgrades.
         # Native clients may omit Origin; this is not LAN authentication.
         local, port = self.connection.getsockname()[:2]
-        names = {local}
+        names = self.bridge.hostnames | {local}
         if ipaddress.ip_address(local).is_loopback:
             names.add('localhost')
         hosts = self.headers.get_all('Host', [])

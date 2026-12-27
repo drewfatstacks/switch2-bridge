@@ -1,10 +1,10 @@
 # Ember · Dr.Dabber Switch 2 bridge
 
 [![Tests](https://github.com/drewfatstacks/switch2-bridge/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/drewfatstacks/switch2-bridge/actions/workflows/tests.yml)
-[![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
-![Windows](https://img.shields.io/badge/Platform-Windows-0078D4)
-![Bluetooth Low Energy](https://img.shields.io/badge/Bluetooth-BLE-0082FC?logo=bluetooth&logoColor=white)
-[![MIT license](https://img.shields.io/badge/License-MIT-39834e)](LICENSE)
+[![Python 3.13](docs/badges/python.svg)](https://www.python.org/downloads/)
+![Windows](docs/badges/windows.svg)
+![Bluetooth Low Energy](docs/badges/bluetooth.svg)
+[![MIT license](docs/badges/license.svg)](LICENSE)
 
 Control your Switch 2 from any phone, tablet or computer on your private LAN. One PC handles Bluetooth and reconnects when the Switch 2 powers on. Open the same URL on each device to check temperature and battery, adjust presets or review sessions. You can close every tab and the bridge keeps running.
 
@@ -112,7 +112,7 @@ After testing device mode, stop the manual process. Preview the current user's s
 | `no candidates` | Check Bluetooth, power and range. Disconnect the phone app and stop any other bridge instance. Retry `--scan-only` after the device boots. |
 | `bridge offline` | Check the terminal for errors and use the address and port shown at startup. Reload after restarting. |
 | No controls in the widget | Widen the window. Use **Service → Resume** if the bridge is paused or released. |
-| Another computer cannot connect | Check the bind address, private firewall profile and network isolation. Use the PC's numeric private address, not `localhost` or a custom hostname. |
+| Another computer cannot connect | Use the printed LAN address or the bridge PC's computer name, optionally followed by `.local`, with the same port. If the name doesn't resolve, try the numeric address. Check the private firewall profile and network isolation. |
 | Python cannot import `bleak` | Repeat the install command with the same virtual environment used to start the bridge. |
 
 ## Development

@@ -316,8 +316,13 @@ class TestStaticAPI(ServerRig):
     def test_browser_access(self):
         self.start_server()
         host = f'127.0.0.1:{self.port}'
+        pc = socket.gethostname().split('.')[0].lower()
         for request, authority, origin, expected in (
             ('GET /api/status', host, 'http://' + host, 200),
+            ('GET /', f'{pc.upper()}:{self.port}', f'http://{pc}:{self.port}', 200),
+            ('GET /api/status', f'{pc}.local:{self.port}', f'http://{pc}.local:{self.port}', 200),
+            ('GET /api/status', f'{pc}.other.example:{self.port}', f'http://{pc}.other.example:{self.port}', 403),
+            ('POST /api/command', f'{pc}:{self.port}', 'https://other.example', 403),
             ('GET /api/status', 'other.example', 'http://other.example', 403),
             ('GET /ws', host, 'https://other.example', 403),
             ('POST /api/service', host, 'null', 403),
