@@ -713,6 +713,22 @@ body[data-mode="widget"] .sessioncount {
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
+/* Give portrait phones larger readings without crowding short desktop widgets.
+   Leave room on the right for the unit beside a three-digit temperature. */
+@media (max-width: 699.9px) and (min-height: 540px) {
+  body[data-mode="widget"] .hero .temp { font-size: clamp(96px, 36vw, 148px); }
+  body[data-mode="widget"] .hero .unit { font-size: clamp(27px, 8vw, 34px); }
+  body[data-mode="widget"] .session-readout { margin-block: 8px; }
+  body[data-mode="widget"] .hero a:not(:empty) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    font-size: 15px;
+  }
+  body[data-mode="widget"] .hero a::before { inset: 0; }
+  body[data-mode="widget"] .controls { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+}
 @media (max-width: 359px) {
   body[data-mode="widget"] .controls { padding-inline: 12px; }
   body[data-mode="widget"] .controls button { padding-inline: 6px; }
@@ -812,7 +828,8 @@ body[data-mode="full"] .full-only {
     text-transform: none;
     letter-spacing: normal;
   }
-  .history button { min-height: 40px; }
+  .history button, .history summary { min-height: 44px; }
+  #prevMonth, #nextMonth { min-width: 44px; }
   .history-totals { grid-template-columns: repeat(2, 1fr); row-gap: 14px; }
   .history-totals > div:nth-child(odd) { padding: 0; border: 0; }
   .history-totals dd { font-size: 26px; }
@@ -826,7 +843,7 @@ body[data-mode="full"] .full-only {
   .history-calendar { gap: 3px; grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .history-calendar button { flex-direction: column; padding: 4px 0; min-height: 44px; font-size: 12px; }
   .history-calendar button strong { font-size: 11px; white-space: normal; overflow-wrap: anywhere; }
-  .history summary { padding-block: 8px; }
+  .history summary { padding-block: 12px; }
 }
 
 @media (max-width: 720px) {

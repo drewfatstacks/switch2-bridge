@@ -20,7 +20,17 @@ Open a small window for the widget. Widen it to see session history, presets, li
 | :---: | :---: | :---: |
 | ![Ready at 75°F with a 475°F target](docs/screenshots/ready.png) | ![Live temperature and countdown with Stop Heat available](docs/screenshots/heating.png) | ![Paused bridge showing the last recorded session](docs/screenshots/paused.png) |
 
-All screenshots show the built-in simulator with sample data.
+## Control from your phone
+
+Open the bridge's LAN address in Safari on your iPhone or Chrome on Android. The PC handles Bluetooth, so your phone only needs access to the same private network. On iPhone, use **Share → Add to Home Screen** for quick access.
+
+| Ready | Heating | Session history |
+| :---: | :---: | :---: |
+| ![Phone widget showing battery, current temperature, target and Start](docs/screenshots/iphone-ready.png) | ![Phone widget showing the live heating countdown and Stop Heat button](docs/screenshots/iphone-heating.png) | ![Phone session history with daily totals and a seven-day chart](docs/screenshots/iphone-history.png) |
+
+Tap the session count below the temperature to see your charts and calendar. Tap **Back** to return to the controls. Presets and settings are available in the wider layout.
+
+*All screenshots use simulator data. The iPhone mockups show the app rendered in WebKit at a phone-sized viewport.*
 
 ## Try it without hardware
 

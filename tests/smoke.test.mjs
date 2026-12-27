@@ -147,6 +147,12 @@ test('ember.js: hold slider + profile select POST their commands (experimental)'
 
 // ---- CSS responsive seam ----------------------------------------------------
 
+test('phone history controls keep a 44px tap target', () => {
+  const css = read('web/ember.css').split('@media (max-width: 699.9px) {')[1];
+  assert.match(css, /\.history button,\s*\.history summary\s*\{[^}]*min-height:\s*44px/);
+  assert.match(css, /#prevMonth,\s*#nextMonth\s*\{[^}]*min-width:\s*44px/);
+});
+
 test('ember.css: widget rules below 700px, full app at/above', () => {
   const css = read('web/ember.css');
   assert.match(css, /max-width:\s*699\.9px/, 'widget breakpoint');
